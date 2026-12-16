@@ -1,0 +1,384 @@
+{
+  "entities": {
+    "Prospect": {
+      "title": "Prospect",
+      "description": "Prospect commercial enregistré depuis la landing page ou saisi par le Super Admin.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "institutionType": {
+          "type": "string",
+          "enum": [
+            "primaire_college_lycee",
+            "universite_superieur",
+            "reseau_multi_campus",
+            "formation_professionnelle"
+          ]
+        },
+        "studentRange": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sourceSection": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "followUpStage": {
+          "type": "string",
+          "enum": [
+            "nouveau_lead",
+            "qualification",
+            "demo_planifiee",
+            "offre_envoyee",
+            "active",
+            "archive"
+          ]
+        },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "assignedOwner": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "fullName",
+        "email",
+        "institutionName",
+        "institutionType",
+        "studentRange",
+        "sourceSection",
+        "followUpStage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DemoRequest": {
+      "title": "DemoRequest",
+      "description": "Demande de démonstration qualifiée soumise par un établissement.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 180 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "institutionType": {
+          "type": "string",
+          "enum": [
+            "primaire_college_lycee",
+            "universite_superieur",
+            "reseau_multi_campus",
+            "formation_professionnelle"
+          ]
+        },
+        "studentRange": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "priorityModules": { "type": "array" },
+        "preferredSlot": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "scheduledDate": { "type": "string", "maxLength": 40 },
+        "meetingNotes": { "type": "string", "maxLength": 1000 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "followUpStage": {
+          "type": "string",
+          "enum": [
+            "nouveau_lead",
+            "qualification",
+            "demo_planifiee",
+            "offre_envoyee",
+            "active",
+            "archive"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "fullName",
+        "roleTitle",
+        "email",
+        "phone",
+        "institutionName",
+        "institutionType",
+        "studentRange",
+        "priorityModules",
+        "preferredSlot",
+        "followUpStage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubscriptionRequest": {
+      "title": "SubscriptionRequest",
+      "description": "Demande de souscription d'abonnement avant validation et activation du compte client.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "planId": { "type": "string", "enum": ["essentiel", "etablissement", "campus"] },
+        "billingCadence": { "type": "string", "enum": ["mensuel", "annuel"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 180 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "institutionType": {
+          "type": "string",
+          "enum": [
+            "primaire_college_lycee",
+            "universite_superieur",
+            "reseau_multi_campus",
+            "formation_professionnelle"
+          ]
+        },
+        "estimatedStudents": { "type": "number" },
+        "billingCountry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "estimatedMonthlyTotalEur": { "type": "number" },
+        "provisioningStatus": {
+          "type": "string",
+          "enum": ["en_attente_validation", "configuration_tenant", "actif", "suspendu"]
+        },
+        "followUpStage": {
+          "type": "string",
+          "enum": [
+            "nouveau_lead",
+            "qualification",
+            "demo_planifiee",
+            "offre_envoyee",
+            "active",
+            "archive"
+          ]
+        },
+        "comments": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "planId",
+        "billingCadence",
+        "fullName",
+        "roleTitle",
+        "email",
+        "phone",
+        "institutionName",
+        "institutionType",
+        "estimatedStudents",
+        "billingCountry",
+        "estimatedMonthlyTotalEur",
+        "provisioningStatus",
+        "followUpStage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClientAccount": {
+      "title": "ClientAccount",
+      "description": "Compte établissement activé et provisionné dans l'écosystème EduSmart AI.",
+      "type": "object",
+      "properties": {
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "tenantSlug": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "adminEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 180 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "institutionType": {
+          "type": "string",
+          "enum": [
+            "primaire_college_lycee",
+            "universite_superieur",
+            "reseau_multi_campus",
+            "formation_professionnelle"
+          ]
+        },
+        "planId": { "type": "string", "enum": ["essentiel", "etablissement", "campus"] },
+        "studentCapacity": { "type": "number" },
+        "enabledModules": { "type": "array" },
+        "status": { "type": "string", "enum": ["en_attente", "actif", "suspendu"] },
+        "sourceRequestId": { "type": "string", "maxLength": 128 },
+        "activatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "institutionName",
+        "tenantSlug",
+        "adminEmail",
+        "contactName",
+        "institutionType",
+        "planId",
+        "studentCapacity",
+        "enabledModules",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubscriptionContract": {
+      "title": "SubscriptionContract",
+      "description": "Contrat d'abonnement actif géré depuis le Super Admin.",
+      "type": "object",
+      "properties": {
+        "clientAccountId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "planId": { "type": "string", "enum": ["essentiel", "etablissement", "campus"] },
+        "billingCadence": { "type": "string", "enum": ["mensuel", "annuel"] },
+        "monthlyRateEur": { "type": "number" },
+        "status": { "type": "string", "enum": ["actif", "essai", "suspendu", "resilie"] },
+        "nextBillingDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientAccountId",
+        "institutionName",
+        "planId",
+        "billingCadence",
+        "monthlyRateEur",
+        "status",
+        "nextBillingDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BillingInvoice": {
+      "title": "BillingInvoice",
+      "description": "Facture générée pour un contrat d'abonnement établissement.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "minLength": 4, "maxLength": 50 },
+        "subscriptionId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "clientAccountId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "planId": { "type": "string", "enum": ["essentiel", "etablissement", "campus"] },
+        "cadence": { "type": "string", "enum": ["mensuel", "annuel"] },
+        "amountExclTaxEur": { "type": "number" },
+        "taxRatePercent": { "type": "number" },
+        "amountInclTaxEur": { "type": "number" },
+        "status": { "type": "string", "enum": ["brouillon", "emise", "payee", "en_retard"] },
+        "dueDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "invoiceNumber",
+        "subscriptionId",
+        "clientAccountId",
+        "institutionName",
+        "planId",
+        "cadence",
+        "amountExclTaxEur",
+        "taxRatePercent",
+        "amountInclTaxEur",
+        "status",
+        "dueDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommercialActivity": {
+      "title": "CommercialActivity",
+      "description": "Journal d'activité commerciale et opérationnelle.",
+      "type": "object",
+      "properties": {
+        "entityType": {
+          "type": "string",
+          "enum": ["prospect", "demo", "subscription", "account", "invoice"]
+        },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "stage": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "authorEmail": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "entityType",
+        "entityId",
+        "institutionName",
+        "stage",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Notification administrateur déclenchée par les flux d'acquisition ou de facturation.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "PROSPECT_REGISTERED",
+            "DEMO_REQUEST_CREATED",
+            "SUBSCRIPTION_REQUEST_CREATED",
+            "ACCOUNT_ACTIVATED",
+            "INVOICE_STATUS_UPDATED"
+          ]
+        },
+        "referenceCode": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "priority": { "type": "string", "enum": ["normale", "haute"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "type",
+        "referenceCode",
+        "title",
+        "institutionName",
+        "priority",
+        "read",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Compte Super Admin autorisé.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 180 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/prospects/{prospectId}": {
+      "schema": { "$ref": "#/entities/Prospect" },
+      "description": "Prospects enregistrés depuis la landing page ou le suivi commercial."
+    },
+    "/demoRequests/{demoId}": {
+      "schema": { "$ref": "#/entities/DemoRequest" },
+      "description": "Demandes de démonstration soumises par les établissements."
+    },
+    "/subscriptionRequests/{subReqId}": {
+      "schema": { "$ref": "#/entities/SubscriptionRequest" },
+      "description": "Demandes d'abonnement en attente de validation et d'activation."
+    },
+    "/clientAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/ClientAccount" },
+      "description": "Comptes établissements activés et modules attribués."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/SubscriptionContract" },
+      "description": "Contrats d'abonnement gérés par le Super Admin."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/BillingInvoice" },
+      "description": "Factures générées et suivi des encaissements."
+    },
+    "/commercialActivities/{activityId}": {
+      "schema": { "$ref": "#/entities/CommercialActivity" },
+      "description": "Journal chronologique du suivi commercial."
+    },
+    "/adminNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "File de notifications pour le Super Admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Liste des utilisateurs Super Admin autorisés."
+    }
+  }
+}

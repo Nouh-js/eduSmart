@@ -1,0 +1,6 @@
+{
+  "name": "EduSmart AI",
+  "description": "Plateforme SaaS EdTech de pilotage scolaire, suivi pédagogique et accompagnement par l'IA pour tous les établissements d'enseignement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

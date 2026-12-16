@@ -1,0 +1,589 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Verrou global par défaut
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Test de connectivité initial autorisé en lecture seule
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Primitives durcies
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'uiux.zraidi@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidInstitutionType(val) {
+      return val is string && val in [
+        'primaire_college_lycee',
+        'universite_superieur',
+        'reseau_multi_campus',
+        'formation_professionnelle'
+      ];
+    }
+
+    function isValidFollowUpStage(val) {
+      return val is string && val in [
+        'nouveau_lead',
+        'qualification',
+        'demo_planifiee',
+        'offre_envoyee',
+        'active',
+        'archive'
+      ];
+    }
+
+    function isValidPlanId(val) {
+      return val is string && val in ['essentiel', 'etablissement', 'campus'];
+    }
+
+    function isValidCadence(val) {
+      return val is string && val in ['mensuel', 'annuel'];
+    }
+
+    function isValidProspect(data) {
+      return data.keys().hasAll([
+        'referenceCode',
+        'fullName',
+        'email',
+        'institutionName',
+        'institutionType',
+        'studentRange',
+        'sourceSection',
+        'followUpStage',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'referenceCode',
+        'fullName',
+        'email',
+        'phone',
+        'institutionName',
+        'institutionType',
+        'studentRange',
+        'sourceSection',
+        'followUpStage',
+        'notes',
+        'assignedOwner',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 40
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+      && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && isValidInstitutionType(data.institutionType)
+      && data.studentRange is string && data.studentRange.size() >= 2 && data.studentRange.size() <= 80
+      && data.sourceSection is string && data.sourceSection.size() >= 2 && data.sourceSection.size() <= 80
+      && isValidFollowUpStage(data.followUpStage)
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+      && (!('assignedOwner' in data) || (data.assignedOwner is string && data.assignedOwner.size() <= 120))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidDemoRequest(data) {
+      return data.keys().hasAll([
+        'referenceCode',
+        'fullName',
+        'roleTitle',
+        'email',
+        'phone',
+        'institutionName',
+        'institutionType',
+        'studentRange',
+        'priorityModules',
+        'preferredSlot',
+        'followUpStage',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'referenceCode',
+        'fullName',
+        'roleTitle',
+        'email',
+        'phone',
+        'institutionName',
+        'institutionType',
+        'studentRange',
+        'priorityModules',
+        'preferredSlot',
+        'scheduledDate',
+        'meetingNotes',
+        'message',
+        'followUpStage',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 40
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && data.roleTitle is string && data.roleTitle.size() >= 2 && data.roleTitle.size() <= 120
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+      && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && isValidInstitutionType(data.institutionType)
+      && data.studentRange is string && data.studentRange.size() >= 2 && data.studentRange.size() <= 80
+      && data.priorityModules is list && data.priorityModules.size() >= 1 && data.priorityModules.size() <= 10
+      && data.priorityModules[0] is string && data.priorityModules[0].size() <= 120
+      && data.preferredSlot is string && data.preferredSlot.size() >= 2 && data.preferredSlot.size() <= 80
+      && (!('scheduledDate' in data) || (data.scheduledDate is string && data.scheduledDate.size() <= 40))
+      && (!('meetingNotes' in data) || (data.meetingNotes is string && data.meetingNotes.size() <= 1000))
+      && (!('message' in data) || (data.message is string && data.message.size() <= 1000))
+      && isValidFollowUpStage(data.followUpStage)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionRequest(data) {
+      return data.keys().hasAll([
+        'referenceCode',
+        'planId',
+        'billingCadence',
+        'fullName',
+        'roleTitle',
+        'email',
+        'phone',
+        'institutionName',
+        'institutionType',
+        'estimatedStudents',
+        'billingCountry',
+        'estimatedMonthlyTotalEur',
+        'provisioningStatus',
+        'followUpStage',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'referenceCode',
+        'planId',
+        'billingCadence',
+        'fullName',
+        'roleTitle',
+        'email',
+        'phone',
+        'institutionName',
+        'institutionType',
+        'estimatedStudents',
+        'billingCountry',
+        'estimatedMonthlyTotalEur',
+        'provisioningStatus',
+        'followUpStage',
+        'comments',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 40
+      && isValidPlanId(data.planId)
+      && isValidCadence(data.billingCadence)
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && data.roleTitle is string && data.roleTitle.size() >= 2 && data.roleTitle.size() <= 120
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+      && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && isValidInstitutionType(data.institutionType)
+      && data.estimatedStudents is number && data.estimatedStudents >= 1 && data.estimatedStudents <= 500000
+      && data.billingCountry is string && data.billingCountry.size() >= 2 && data.billingCountry.size() <= 80
+      && data.estimatedMonthlyTotalEur is number && data.estimatedMonthlyTotalEur >= 0 && data.estimatedMonthlyTotalEur <= 100000
+      && data.provisioningStatus is string && data.provisioningStatus in ['en_attente_validation', 'configuration_tenant', 'actif', 'suspendu']
+      && isValidFollowUpStage(data.followUpStage)
+      && (!('comments' in data) || (data.comments is string && data.comments.size() <= 1000))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidClientAccount(data) {
+      return data.keys().hasAll([
+        'institutionName',
+        'tenantSlug',
+        'adminEmail',
+        'contactName',
+        'institutionType',
+        'planId',
+        'studentCapacity',
+        'enabledModules',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'institutionName',
+        'tenantSlug',
+        'adminEmail',
+        'contactName',
+        'institutionType',
+        'planId',
+        'studentCapacity',
+        'enabledModules',
+        'status',
+        'sourceRequestId',
+        'activatedAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && data.tenantSlug is string && data.tenantSlug.size() >= 2 && data.tenantSlug.size() <= 60
+      && data.adminEmail is string && data.adminEmail.size() >= 5 && data.adminEmail.size() <= 180
+      && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 120
+      && isValidInstitutionType(data.institutionType)
+      && isValidPlanId(data.planId)
+      && data.studentCapacity is number && data.studentCapacity >= 1 && data.studentCapacity <= 500000
+      && data.enabledModules is list && data.enabledModules.size() >= 1 && data.enabledModules.size() <= 10
+      && data.enabledModules[0] is string && data.enabledModules[0].size() <= 60
+      && data.status is string && data.status in ['en_attente', 'actif', 'suspendu']
+      && (!('sourceRequestId' in data) || (data.sourceRequestId is string && data.sourceRequestId.size() <= 128))
+      && (!('activatedAt' in data) || data.activatedAt is timestamp)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionContract(data) {
+      return data.keys().hasAll([
+        'clientAccountId',
+        'institutionName',
+        'planId',
+        'billingCadence',
+        'monthlyRateEur',
+        'status',
+        'nextBillingDate',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'clientAccountId',
+        'institutionName',
+        'planId',
+        'billingCadence',
+        'monthlyRateEur',
+        'status',
+        'nextBillingDate',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.clientAccountId is string && data.clientAccountId.size() >= 2 && data.clientAccountId.size() <= 128
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && isValidPlanId(data.planId)
+      && isValidCadence(data.billingCadence)
+      && data.monthlyRateEur is number && data.monthlyRateEur >= 0 && data.monthlyRateEur <= 100000
+      && data.status is string && data.status in ['actif', 'essai', 'suspendu', 'resilie']
+      && data.nextBillingDate is string && data.nextBillingDate.size() >= 4 && data.nextBillingDate.size() <= 40
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidInvoice(data) {
+      return data.keys().hasAll([
+        'invoiceNumber',
+        'subscriptionId',
+        'clientAccountId',
+        'institutionName',
+        'planId',
+        'cadence',
+        'amountExclTaxEur',
+        'taxRatePercent',
+        'amountInclTaxEur',
+        'status',
+        'dueDate',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'invoiceNumber',
+        'subscriptionId',
+        'clientAccountId',
+        'institutionName',
+        'planId',
+        'cadence',
+        'amountExclTaxEur',
+        'taxRatePercent',
+        'amountInclTaxEur',
+        'status',
+        'dueDate',
+        'paidAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.invoiceNumber is string && data.invoiceNumber.size() >= 4 && data.invoiceNumber.size() <= 50
+      && data.subscriptionId is string && data.subscriptionId.size() >= 2 && data.subscriptionId.size() <= 128
+      && data.clientAccountId is string && data.clientAccountId.size() >= 2 && data.clientAccountId.size() <= 128
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && isValidPlanId(data.planId)
+      && isValidCadence(data.cadence)
+      && data.amountExclTaxEur is number && data.amountExclTaxEur >= 0 && data.amountExclTaxEur <= 500000
+      && data.taxRatePercent is number && data.taxRatePercent >= 0 && data.taxRatePercent <= 50
+      && data.amountInclTaxEur is number && data.amountInclTaxEur >= 0 && data.amountInclTaxEur <= 600000
+      && data.status is string && data.status in ['brouillon', 'emise', 'payee', 'en_retard']
+      && data.dueDate is string && data.dueDate.size() >= 4 && data.dueDate.size() <= 40
+      && (!('paidAt' in data) || (data.paidAt is string && data.paidAt.size() <= 40))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCommercialActivity(data) {
+      return data.keys().hasAll([
+        'entityType',
+        'entityId',
+        'institutionName',
+        'stage',
+        'summary',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'entityType',
+        'entityId',
+        'institutionName',
+        'stage',
+        'summary',
+        'authorEmail',
+        'createdAt'
+      ])
+      && data.entityType is string && data.entityType in ['prospect', 'demo', 'subscription', 'account', 'invoice']
+      && data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && data.stage is string && data.stage.size() >= 2 && data.stage.size() <= 60
+      && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 400
+      && (!('authorEmail' in data) || (data.authorEmail is string && data.authorEmail.size() <= 180))
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAdminNotification(data) {
+      return data.keys().hasAll([
+        'type',
+        'referenceCode',
+        'title',
+        'institutionName',
+        'priority',
+        'read',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'type',
+        'referenceCode',
+        'title',
+        'institutionName',
+        'priority',
+        'read',
+        'createdAt'
+      ])
+      && data.type is string && data.type in [
+        'PROSPECT_REGISTERED',
+        'DEMO_REQUEST_CREATED',
+        'SUBSCRIPTION_REQUEST_CREATED',
+        'ACCOUNT_ACTIVATED',
+        'INVOICE_STATUS_UPDATED'
+      ]
+      && data.referenceCode is string && data.referenceCode.size() >= 2 && data.referenceCode.size() <= 50
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 200
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 180
+      && data.priority is string && data.priority in ['normale', 'haute']
+      && data.read is bool
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'createdAt'])
+      && data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt'])
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+      && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120
+      && data.role == 'super_admin'
+      && data.createdAt is timestamp;
+    }
+
+    // Prospects : dépôt public contrôlé, lecture et gestion strictement Super Admin
+    match /prospects/{prospectId} {
+      allow get: if isSuperAdmin() && isValidId(prospectId);
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(prospectId)
+        && isValidProspect(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isSuperAdmin() || incoming().followUpStage == 'nouveau_lead');
+      allow update: if isSuperAdmin()
+        && isValidId(prospectId)
+        && isValidProspect(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['followUpStage', 'notes', 'assignedOwner', 'updatedAt']);
+      allow delete: if isSuperAdmin() && isValidId(prospectId);
+    }
+
+    // Demandes de démonstration : dépôt public contrôlé, gestion strictement Super Admin
+    match /demoRequests/{demoId} {
+      allow get: if isSuperAdmin() && isValidId(demoId);
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(demoId)
+        && isValidDemoRequest(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isSuperAdmin() || incoming().followUpStage == 'demo_planifiee');
+      allow update: if isSuperAdmin()
+        && isValidId(demoId)
+        && isValidDemoRequest(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['followUpStage', 'scheduledDate', 'meetingNotes', 'updatedAt']);
+      allow delete: if isSuperAdmin() && isValidId(demoId);
+    }
+
+    // Demandes d'abonnement : dépôt public contrôlé, validation & activation strictement Super Admin
+    match /subscriptionRequests/{subReqId} {
+      allow get: if isSuperAdmin() && isValidId(subReqId);
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(subReqId)
+        && isValidSubscriptionRequest(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isSuperAdmin() || (
+          incoming().provisioningStatus == 'en_attente_validation' &&
+          incoming().followUpStage == 'offre_envoyee'
+        ));
+      allow update: if isSuperAdmin()
+        && isValidId(subReqId)
+        && isValidSubscriptionRequest(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['provisioningStatus', 'followUpStage', 'comments', 'updatedAt']);
+      allow delete: if isSuperAdmin() && isValidId(subReqId);
+    }
+
+    // Comptes établissements activés : exclusivement Super Admin
+    match /clientAccounts/{accountId} {
+      allow get: if isSuperAdmin() && isValidId(accountId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && isValidId(accountId)
+        && isValidClientAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSuperAdmin()
+        && isValidId(accountId)
+        && isValidClientAccount(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'planId',
+          'studentCapacity',
+          'enabledModules',
+          'status',
+          'activatedAt',
+          'updatedAt'
+        ]);
+      allow delete: if isSuperAdmin() && isValidId(accountId);
+    }
+
+    // Contrats d'abonnements : exclusivement Super Admin
+    match /subscriptions/{subscriptionId} {
+      allow get: if isSuperAdmin() && isValidId(subscriptionId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && isValidId(subscriptionId)
+        && isValidSubscriptionContract(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSuperAdmin()
+        && isValidId(subscriptionId)
+        && isValidSubscriptionContract(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'planId',
+          'billingCadence',
+          'monthlyRateEur',
+          'status',
+          'nextBillingDate',
+          'updatedAt'
+        ]);
+      allow delete: if isSuperAdmin() && isValidId(subscriptionId);
+    }
+
+    // Facturation : exclusivement Super Admin
+    match /invoices/{invoiceId} {
+      allow get: if isSuperAdmin() && isValidId(invoiceId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && isValidId(invoiceId)
+        && isValidInvoice(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSuperAdmin()
+        && isValidId(invoiceId)
+        && isValidInvoice(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paidAt', 'dueDate', 'updatedAt']);
+      allow delete: if isSuperAdmin() && isValidId(invoiceId);
+    }
+
+    // Suivi commercial : journal exclusivement Super Admin
+    match /commercialActivities/{activityId} {
+      allow get: if isSuperAdmin() && isValidId(activityId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && isValidId(activityId)
+        && isValidCommercialActivity(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSuperAdmin() && isValidId(activityId);
+    }
+
+    // Notifications administrateur : création sur événement d'acquisition public ou Super Admin
+    match /adminNotifications/{notificationId} {
+      allow get: if isSuperAdmin() && isValidId(notificationId);
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(notificationId)
+        && isValidAdminNotification(incoming())
+        && incoming().createdAt == request.time
+        && (isSuperAdmin() || (
+          incoming().read == false &&
+          incoming().type in ['PROSPECT_REGISTERED', 'DEMO_REQUEST_CREATED', 'SUBSCRIPTION_REQUEST_CREATED']
+        ));
+      allow update: if isSuperAdmin()
+        && isValidId(notificationId)
+        && isValidAdminNotification(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isSuperAdmin() && isValidId(notificationId);
+    }
+
+    // Registre des Super Admins
+    match /admins/{adminId} {
+      allow get: if isSuperAdmin() && isValidId(adminId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSuperAdmin() && isValidId(adminId);
+    }
+  }
+}
