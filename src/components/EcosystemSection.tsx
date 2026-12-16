@@ -7,7 +7,7 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
-import { FAQ_ITEMS, HOW_IT_WORKS_STEPS } from '../data/landingContent';
+import { FAQ_ITEMS, HOW_IT_WORKS_STEPS } from '../config/landingContent';
 
 interface EcosystemSectionProps {
   onOpenDemo: () => void;

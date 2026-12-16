@@ -3,7 +3,7 @@ import { Check, CheckCircle2, ExternalLink, Plus, Search, UserCheck, X } from 'l
 import {
   INSTITUTION_OPTIONS,
   ORGANIZATION_STRUCTURE_OPTIONS,
-} from '../../data/landingContent';
+} from '../../config/landingContent';
 import { adminApi } from '../../services/apiClient';
 import type {
   BillingCadence,

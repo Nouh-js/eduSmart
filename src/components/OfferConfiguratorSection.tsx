@@ -4,7 +4,7 @@ import {
   INSTITUTION_OPTIONS,
   ORGANIZATION_STRUCTURE_OPTIONS,
   formatMadAmount,
-} from '../data/landingContent';
+} from '../config/landingContent';
 import { computeCyclePricingClient } from '../services/backofficeGateway';
 import type {
   BillingCadence,

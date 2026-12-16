@@ -5,7 +5,7 @@ import {
   PRICING_COMPARISON,
   formatMadAmount,
   formatTierPrice,
-} from '../data/landingContent';
+} from '../config/landingContent';
 import { computeCyclePricingClient } from '../services/backofficeGateway';
 import type {
   BillingCadence,

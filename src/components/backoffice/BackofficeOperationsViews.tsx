@@ -18,7 +18,7 @@ import {
 import {
   INSTITUTION_OPTIONS,
   ORGANIZATION_STRUCTURE_OPTIONS,
-} from '../../data/landingContent';
+} from '../../config/landingContent';
 import { adminApi } from '../../services/apiClient';
 import type {
   ActivityLogRow,

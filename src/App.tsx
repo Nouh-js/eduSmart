@@ -22,7 +22,7 @@ import {
   PRICING_TIERS,
   loadLandingDraft,
   saveLandingDraft,
-} from './data/landingContent';
+} from './config/landingContent';
 import { getSchoolToken, publicApi } from './services/apiClient';
 import type {
   BillingCadence,

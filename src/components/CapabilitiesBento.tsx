@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Building2, Check, SlidersHorizontal } from 'lucide-react';
-import { CAPABILITIES_BENTO, SOLUTION_CARDS } from '../data/landingContent';
+import { CAPABILITIES_BENTO, SOLUTION_CARDS } from '../config/landingContent';
 import type {
   InstitutionCategory,
   OrganizationStructure,

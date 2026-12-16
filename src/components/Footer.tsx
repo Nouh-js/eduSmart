@@ -5,7 +5,7 @@ import {
   LEGAL_DOCUMENTS,
   ORGANIZATION_STRUCTURE_OPTIONS,
   type LegalModalTopic,
-} from '../data/landingContent';
+} from '../config/landingContent';
 import { backofficeGateway } from '../services/backofficeGateway';
 import type { InstitutionCategory, OrganizationStructure } from '../types/saas';
 

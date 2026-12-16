@@ -6,7 +6,7 @@ import {
   formatMadAmount,
   formatTierPrice,
   saveLandingDraft,
-} from '../data/landingContent';
+} from '../config/landingContent';
 import {
   backofficeGateway,
   computeCyclePricingClient,
